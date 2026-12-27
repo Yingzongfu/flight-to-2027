@@ -567,6 +567,96 @@ body.pure-mode #hud {
   color: #ffe8ba;
 }
 
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  line-height: 0;
+}
+
+.dock-ico {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.icon-btn .ico-slash {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.icon-btn.is-off .ico-slash {
+  opacity: 0.9;
+}
+
+.dock-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dock-popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 9px);
+  min-width: 152px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 224, 163, 0.28);
+  background: rgba(8, 10, 16, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 232, 186, 0.10);
+  opacity: 0;
+  transform: translateY(6px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 30;
+}
+
+.dock-popover.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.popover-item {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: left;
+  transition: background 0.16s ease;
+}
+
+.popover-item:hover {
+  background: rgba(255, 214, 138, 0.16);
+}
+
+.popover-item .pop-cn {
+  font-size: 12px;
+  color: rgba(255, 248, 235, 0.94);
+  letter-spacing: 0.04em;
+}
+
+.popover-item .pop-en {
+  font-size: 10px;
+  color: rgba(255, 224, 163, 0.62);
+  letter-spacing: 0.03em;
+}
+
 #pure-controls {
   position: fixed;
   right: max(18px, env(safe-area-inset-right));
