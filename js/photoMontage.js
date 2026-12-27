@@ -23,6 +23,7 @@ const DEFAULT_PHOTO_URLS = [
   './assets/photos/placeholder_12.svg',
 ];
 
+
 // Exact 125.85 BPM beat grid (`t(N) = 0.460 + N * 0.4766s`, verified against bgm.mp3 PCM & REF_CUTs!):
 // - Phase 1 (Beats 32..38, 2-beat groove = 0.953s): 15.71 (REF 15.77), 16.66, 17.62, 18.57 (REF 18.60)
 // - Phase 2 (Beats 40..43, 1-beat drive = 0.477s): 19.52, 20.00, 20.48 (snare peak), 20.95
@@ -271,6 +272,7 @@ export class CinemaPhotoMontage {
     this.activeCutIdx = -1;
     this._lastShownIdx = -1;
     this.active = false;
+    this.enabled = true;
     this._dominantOrient = 'landscape';
     this._buildGen = 0;
     this._buildImageStack();
@@ -740,7 +742,22 @@ export class CinemaPhotoMontage {
     }
   }
 
+  setEnabled(on) {
+    this.enabled = !!on;
+    if (!this.enabled) {
+      this.reset();
+    }
+    return this.enabled;
+  }
+
   update(loopTime, isFreeMode = false) {
+    if (!this.enabled) {
+      this._bridgeFired = false;
+      if (this.bridgeEl) this.bridgeEl.classList.remove('firing');
+      this._setActive(false, true);
+      this.activeCutIdx = -1;
+      return;
+    }
     const t = loopTime + VISUAL_LEAD_SEC;
     if (isFreeMode || t < MONTAGE_START) {
       this._bridgeFired = false;

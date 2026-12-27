@@ -221,10 +221,10 @@ class FPVFireworksApp {
         this._tryStartMusic(true);
         if (type === 'pinch') {
           this.director.fireRapidBurst(coords.x, coords.y);
-          this._showStatus('捏合连射');
+          this._showStatus('捏合连射 · Pinch Burst');
         } else if (type === 'fistRelease') {
           this.director.fireWaterfrontWave();
-          this._showStatus('跨海齐射');
+          this._showStatus('跨海齐射 · Waterfront Salvo');
         }
       },
     });
@@ -239,6 +239,11 @@ class FPVFireworksApp {
       btnMode: document.getElementById('btn-mode'),
       btnSalvo: document.getElementById('btn-salvo'),
       btn2027: document.getElementById('btn-2027'),
+      btnPhotosMenu: document.getElementById('btn-photos-menu'),
+      photoPopover: document.getElementById('photo-popover'),
+      btnPhotosToggle: document.getElementById('btn-photos-toggle'),
+      lblPhotosToggleCn: document.getElementById('lbl-photos-toggle-cn'),
+      lblPhotosToggleEn: document.getElementById('lbl-photos-toggle-en'),
       btnPhotos: document.getElementById('btn-photos'),
       inpPhotos: document.getElementById('inp-photos'),
       btnGesture: document.getElementById('btn-gesture'),
@@ -261,28 +266,80 @@ class FPVFireworksApp {
       this.director.setMode(next);
       this.el.btnMode.classList.toggle('active', next === 'free');
       this.el.btnMode.textContent = next === 'free' ? '自由飞' : '巡航';
-      this._showStatus(next === 'free' ? '已切到自由飞' : '已切回巡航');
+      this._showStatus(next === 'free' ? '自由飞 · Free Fly' : '巡航模式 · Cruise');
     });
 
     this.el.btnSalvo.addEventListener('click', () => {
       this._tryStartMusic(true);
       this.director.fireWaterfrontWave();
-      this._showStatus('跨海齐射');
+      this._showStatus('跨海齐射 · Waterfront Salvo');
     });
 
     this.el.btn2027.addEventListener('click', () => {
       this._tryStartMusic(true);
       this.director.launch2027Climax(0.86, true);
-      this._showStatus('2027');
+      this._showStatus('2027 绽放 · Finale');
     });
 
-    this.el.btnPhotos.addEventListener('click', () => this.el.inpPhotos.click());
+    const setPhotoMenuOpen = (open) => {
+      if (!this.el.photoPopover || !this.el.btnPhotosMenu) return;
+      this.el.photoPopover.classList.toggle('open', open);
+      this.el.btnPhotosMenu.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    const syncPhotosToggleUI = (on) => {
+      if (this.el.btnPhotosMenu) {
+        this.el.btnPhotosMenu.classList.toggle('active', on);
+        this.el.btnPhotosMenu.classList.toggle('is-off', !on);
+      }
+      if (this.el.lblPhotosToggleCn) this.el.lblPhotosToggleCn.textContent = on ? '关闭' : '开启';
+      if (this.el.lblPhotosToggleEn) this.el.lblPhotosToggleEn.textContent = on ? 'Hide Photos' : 'Show Photos';
+    };
+
+    if (this.el.btnPhotosMenu) {
+      this.el.btnPhotosMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = this.el.photoPopover && this.el.photoPopover.classList.contains('open');
+        setPhotoMenuOpen(!isOpen);
+      });
+    }
+
+    if (this.el.photoPopover) {
+      this.el.photoPopover.addEventListener('click', (e) => e.stopPropagation());
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      if (this.el.photoPopover && this.el.photoPopover.classList.contains('open')) {
+        if (!e.target.closest('.dock-menu-wrap')) setPhotoMenuOpen(false);
+      }
+    });
+
+    if (this.el.btnPhotosToggle) {
+      this.el.btnPhotosToggle.addEventListener('click', () => {
+        const next = !this.montage.enabled;
+        this.montage.setEnabled(next);
+        syncPhotosToggleUI(next);
+        setPhotoMenuOpen(false);
+        this._showStatus(next ? '已开启照片 · Photos On' : '已关闭照片 · Photos Off');
+      });
+    }
+
+    this.el.btnPhotos.addEventListener('click', () => {
+      setPhotoMenuOpen(false);
+      this.el.inpPhotos.click();
+    });
     this.el.inpPhotos.addEventListener('change', async (e) => {
       const files = e.target.files;
       if (files && files.length > 0) {
         await this.montage.replaceAllPhotos(files);
-        this._showStatus(`已替换为 ${Math.min(24, files.length)} 张照片`);
+        if (!this.montage.enabled) {
+          this.montage.setEnabled(true);
+          syncPhotosToggleUI(true);
+        }
+        const n = Math.min(24, files.length);
+        this._showStatus(`已替换 ${n} 张照片 · ${n} Photos Loaded`);
       }
+      e.target.value = '';
     });
 
     this.el.btnGesture.addEventListener('click', async () => {
@@ -333,7 +390,7 @@ class FPVFireworksApp {
       }
       this.el.musicPrompt.classList.add('hidden');
       this._syncMuteUI();
-      if (fromUserGesture) this._showStatus('已开启音乐');
+      if (fromUserGesture) this._showStatus('已开启音乐 · Sound On');
       return true;
     } else {
       this.el.musicPrompt.classList.remove('hidden');
@@ -429,6 +486,11 @@ class FPVFireworksApp {
         this.el.btnGesture.click();
       } else if (e.key === 'f' || e.key === 'F') {
         this.el.btnSalvo.click();
+      } else if (e.key === 'o' || e.key === 'O') {
+        if (this.el.btnPhotosToggle) this.el.btnPhotosToggle.click();
+      } else if (e.key === 'Escape') {
+        if (this.el.photoPopover) this.el.photoPopover.classList.remove('open');
+        if (this.el.btnPhotosMenu) this.el.btnPhotosMenu.setAttribute('aria-expanded', 'false');
       }
     });
 
